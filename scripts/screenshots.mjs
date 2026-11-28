@@ -174,4 +174,13 @@ await foto(p, "/beheer/instellingen?tab=organisatie", "69-instellingen-organisat
 await foto(p, "/beheer/handboek", "71-beheer-handboek", eerste('a[href*="/beheer/handboek?d=d"]'));
 await foto(p, "/beheer/leren", "72-beheer-leren", eerste('a[href*="/beheer/leren?i=l"]'));
 
+// Tevredenheid en verzuim
+p = await pagina("u-joost", true);
+await foto(p, "/beheer/tevredenheid", "74-beheer-tevredenheid");
+p = await pagina("u-erik", true);
+await foto(p, "/beheer/tevredenheid/e-mto-voorjaar", "75-tevredenheid-meting");
+await foto(p, "/beheer/verzuim", "76-beheer-verzuim");
+p = await pagina("u-sanne");
+await foto(p, "/app/enquetes", "77-app-jij-zei-wij-doen");
+
 await browser.close();

@@ -258,6 +258,10 @@ Je waardering verschijnt op de tijdlijn van jullie team. Je collega krijgt er 10
 
 <br clear="all" />
 
+**Jij zei, wij doen.** Onder *Meer › Enquêtes* zie je wat er is gedaan met de uitkomst van eerdere tevredenheidsmetingen. Metingen zijn anoniem: je leidinggevende ziet niet wat jij hebt ingevuld.
+
+![Jij zei, wij doen](img/77-app-jij-zei-wij-doen.png)
+
 ### 3. Franchisenemer (Erik)
 
 <img src="img/11-team.png" width="300" align="right" />
@@ -382,5 +386,41 @@ Je waardering verschijnt op de tijdlijn van jullie team. Je collega krijgt er 10
 ![Evaluaties](img/42-beheer-evaluaties.png)
 
 **Evaluaties.** Per vestiging zie je het laatste en vorige cijfer, de trend, knock-outs (**KO**), open actiepunten en of de dagchecklists vandaag zijn gedaan. Rechts staan alle open actiepunten; te late staan in rood. Klik op een vestiging om de evaluatie te openen.
+
+![Tevredenheid](img/74-beheer-tevredenheid.png)
+
+**Tevredenheid.** Meet anoniem hoe het gaat en doe er iets mee.
+
+- **Meting starten:** kies een soort en de vestigingen, en klik op **Meting starten**. De meting verschijnt bij iedereen in *Te doen*.
+  - *Pulsmeting*: 5 vragen, 1 minuut. Ook een franchisenemer kan die starten voor zijn eigen vestigingen.
+  - *Tevredenheidsonderzoek*: 7 thema's plus eNPS, ongeveer 4 minuten. Alleen HQ.
+  - *Eerste maand* en *Vertrek*: doorlopend. Ze verschijnen vanzelf na 4 weken in dienst of zodra iemand uit dienst is gemeld. Alleen HQ.
+- **Uitslag:** per vestiging een cijfer per thema (1–5) met kleur, de eNPS en de pijltjes ▲▼ ten opzichte van de vorige meting.
+- **Anonimiteit:** een groep met minder dan 5 reacties krijgt geen cijfers. Open antwoorden staan alleen in het totaal, nooit per vestiging. Bij een antwoord bewaren we alleen de vestiging, niet de persoon.
+
+![Meting en actieplan](img/75-tevredenheid-meting.png)
+
+**Actieplan**
+
+1. Open een meting. Onder *Actieplan* staan de laagst scorende thema's: daar begin je.
+2. Bespreek de uitslag met het team en kies samen 1 of 2 acties.
+3. Vul thema, vestiging, actie, eigenaar en deadline in en klik op **Actie toevoegen**. De eigenaar krijgt de actie in *Te doen*.
+4. Zet de actie op **Bezig** en daarna op **Klaar**. Met **Deel met team** ziet de medewerker hem in de app onder *Jij zei, wij doen*.
+
+![Verzuim](img/76-beheer-verzuim.png)
+
+**Verzuim.** Bovenaan staan de cijfers over 12 maanden: verzuimpercentage, meldingen per medewerker, gemiddelde duur en wie nu ziek is. Daaronder staan dezelfde cijfers per vestiging.
+
+- **Lopende ziekmeldingen:** per medewerker de stappen uit de Wet verbetering poortwachter met hun deadline:
+  - arbodienst in week 1;
+  - probleemanalyse in week 6;
+  - plan van aanpak in week 8, daarna elke 6 weken een voortgangsgesprek;
+  - UWV in week 42;
+  - eerstejaarsevaluatie in week 52;
+  - WIA-aanvraag rond week 88.
+- **Afvinken:** vul de datum en eventueel een korte notitie in en klik op **Afvinken**. Een stap die te laat is, wordt rood. Elke stap komt een week van tevoren in je *Te doen*.
+- **Frequent verzuim:** wie 3 of meer meldingen heeft in 12 maanden, staat in een lijst. Een goed moment voor een open gesprek.
+- **Ziek of hersteld melden namens een medewerker**, bijvoorbeeld na een telefoontje.
+- **Privacy:** vraag niet naar de ziekte en leg geen medische informatie vast. Dat hoort bij de bedrijfsarts. HQ ziet alleen cijfers, geen namen.
 
 **Logboek.** Hier staan alle beheeracties en elke inzage van gevoelige gegevens. Met **Demodata herstellen** zet je de demo terug naar de beginstand.
