@@ -19,6 +19,8 @@ export const MODULES = [
   { id: "planning", groep: "Personeel", naam: "Planning", uitleg: "Rooster voorstellen, schuiven en publiceren" },
   { id: "uren", groep: "Personeel", naam: "Uren", uitleg: "Uren bevestigen, uitdraai en export" },
   { id: "verlof", groep: "Personeel", naam: "Verlof en ziekte", uitleg: "Verlofaanvragen beoordelen" },
+  { id: "verzuim", groep: "Personeel", naam: "Verzuim", uitleg: "Verzuimcijfers en begeleiding volgens de Wet verbetering poortwachter" },
+  { id: "tevredenheid", groep: "Personeel", naam: "Tevredenheid", uitleg: "Tevredenheidsmetingen, uitslagen per vestiging en actieplannen" },
   { id: "medewerkers", groep: "Personeel", naam: "Medewerkers", uitleg: "Personeelsdossier, inzet, documenten, in en uit dienst" },
   { id: "contracten", groep: "Personeel", naam: "Contracten", uitleg: "Contracten opstellen en tekenen als werkgever" },
   { id: "werving", groep: "Personeel", naam: "Werving", uitleg: "Vacatures, kandidaten, aannemen" },
@@ -36,7 +38,7 @@ const alles = (n: Niveau) => Object.fromEntries(MODULES.map((m) => [m.id, n])) a
 export const STANDAARD: Record<Rol, Record<Module, Niveau>> = {
   hq: alles(2),
   franchisenemer: { ...alles(2), functiehuis: 1, regeling: 0, handboek: 1, leren: 1, instellingen: 0, organisatie: 0, rechten: 1, logboek: 0 },
-  manager: { ...alles(0), berichten: 1, betrokkenheid: 1, handboek: 1, leren: 1, evaluaties: 2, beoordelingen: 2, functiehuis: 1, planning: 2, uren: 2, verlof: 2, medewerkers: 2, contracten: 1, werving: 2, vestigingen: 2 },
+  manager: { ...alles(0), berichten: 1, betrokkenheid: 1, handboek: 1, leren: 1, evaluaties: 2, beoordelingen: 2, functiehuis: 1, planning: 2, uren: 2, verlof: 2, verzuim: 2, tevredenheid: 1, medewerkers: 2, contracten: 1, werving: 2, vestigingen: 2 },
   shiftleider: { ...alles(0), evaluaties: 1, planning: 1, uren: 2, verlof: 1 },
   medewerker: alles(0),
 };

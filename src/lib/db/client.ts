@@ -70,6 +70,14 @@ async function seedAlsLeeg(db: DB) {
       const { seedRechten } = await import("./seed-rechten");
       await seedRechten(tx as unknown as DB);
     }
+    // Tevredenheid en verzuim: demodata alleen op de demo-organisatie
+    const [{ m }] = (await tx.execute<{ m: number }>(sql`select count(*)::int as m from enquete where meting is not null`)).rows;
+    const [{ z }] = (await tx.execute<{ z: number }>(sql`select count(*)::int as z from verzuim_stap`)).rows;
+    if (m === 0 || z === 0) {
+      const { seedTevredenheid, seedVerzuim } = await import("./seed-tevredenheid");
+      if (m === 0) await seedTevredenheid(tx as unknown as DB);
+      if (z === 0) await seedVerzuim(tx as unknown as DB);
+    }
     // Bedrijfsregel: kassa pas vanaf 16 (ook op databases die eerder zijn gevuld)
     await tx.execute(sql`update positie set min_leeftijd = 16 where id = 'pos-kassa' and min_leeftijd < 16`);
   });

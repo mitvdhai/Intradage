@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen, CalendarRange, ClipboardCheck, ClipboardList, Clock, GraduationCap, Heart, KeyRound, LayoutDashboard, Megaphone, Network, Palmtree, Scale, ScrollText, Settings2, Store, UserPlus, Users,
-} from "lucide-react";
+  BookOpen, CalendarRange, ClipboardCheck, ClipboardList, Clock, GraduationCap, Heart, KeyRound, LayoutDashboard, Megaphone, Network, Palmtree, Scale, ScrollText, Settings2, Store, UserPlus, Users, HeartPulse, Smile } from "lucide-react";
 
 type Item = { href: string; label: string; icoon: typeof Users; module?: string };
 
@@ -28,6 +27,8 @@ const GROEPEN: { titel: string; items: Item[] }[] = [
     { href: "/beheer/werving", label: "Werving", icoon: UserPlus, module: "werving" },
     { href: "/beheer/uren", label: "Uren", icoon: Clock, module: "uren" },
     { href: "/beheer/verlof", label: "Verlof en ziekte", icoon: Palmtree, module: "verlof" },
+    { href: "/beheer/verzuim", label: "Verzuim", icoon: HeartPulse, module: "verzuim" },
+    { href: "/beheer/tevredenheid", label: "Tevredenheid", icoon: Smile, module: "tevredenheid" },
     { href: "/beheer/vestigingen", label: "Vestigingen", icoon: Store, module: "vestigingen" },
   ] },
   { titel: "Beheer", items: [

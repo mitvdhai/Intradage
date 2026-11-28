@@ -145,7 +145,7 @@ export async function seedPersoneel(db: DB) {
   await db.insert(t.verlof).values([
     { id: "vl-daan", gebruikerId: "u-daan", type: "vakantie", van: dag(9), tot: dag(13), uren: 16, status: "aangevraagd", opmerking: "Weekje weg met vrienden" },
     { id: "vl-fleur", gebruikerId: "u-fleur", type: "vakantie", van: dag(2), tot: dag(4), uren: 12, status: "goedgekeurd", behandeldDoor: "u-noor" },
-    { id: "vl-jesse", gebruikerId: "u-jesse", type: "ziek", van: dag(-1), tot: null, status: "goedgekeurd", opmerking: "Griep" },
+    { id: "vl-jesse", gebruikerId: "u-jesse", type: "ziek", van: dag(-1), tot: null, status: "goedgekeurd", opmerking: null },
     { id: "vl-sanne", gebruikerId: "u-sanne", type: "bijzonder", van: dag(20), tot: dag(20), uren: 4, status: "aangevraagd", opmerking: "Rijexamen" },
   ]);
 

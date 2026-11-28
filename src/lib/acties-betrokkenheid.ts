@@ -8,6 +8,7 @@ import { audit } from "./audit";
 import { checklistVestigingen, enquete as leesEnquete, punten, sjabloon as leesSjabloon, uitvoering as leesUitvoering, zichtbareMensen } from "./betrokkenheid";
 import { berekenChecklist } from "./checklist/score";
 import { bericht as leesBericht } from "./data";
+import { metingVoor } from "./meting";
 import { getDb } from "./db/client";
 import * as t from "./db/schema";
 import type { ChecklistAntwoorden, EnqueteVraag } from "./db/schema";
@@ -108,6 +109,10 @@ export async function beantwoordEnquete(enqueteId: string, _: unknown, formData:
   const { u, org } = await vereisGebruiker();
   const e = await leesEnquete(enqueteId);
   if (!e || !inDoelgroep(org, u, e.doelgroep)) return { fout: "Deze enquête is niet voor jou." };
+  if (e.meting === "onboarding" || e.meting === "exit") {
+    const [g] = await (await getDb()).select({ uit: t.gebruiker.uitDienstPer }).from(t.gebruiker).where(eq(t.gebruiker.id, u.id));
+    if (!metingVoor(e, u, !!g?.uit)) return { fout: "Deze vragenlijst is niet voor jou." };
+  }
   if (e.sluit && e.sluit.getTime() < Date.now()) return { fout: "Deze enquête is gesloten." };
   const antwoorden: Record<string, string | number> = {};
   for (const q of e.vragen) {
@@ -128,7 +133,7 @@ export async function beantwoordEnquete(enqueteId: string, _: unknown, formData:
       // Ideeënbox mag vaker; andere enquêtes één keer per persoon
       if (e.type !== "idee") await tx.insert(t.enqueteDeelname).values({ enqueteId, gebruikerId: u.id });
       else await tx.insert(t.enqueteDeelname).values({ enqueteId, gebruikerId: u.id }).onConflictDoNothing();
-      await tx.insert(t.enqueteAntwoord).values({ enqueteId, gebruikerId: e.anoniem ? null : u.id, franchisenemerId: u.franchisenemerId ?? null, antwoorden });
+      await tx.insert(t.enqueteAntwoord).values({ enqueteId, gebruikerId: e.anoniem ? null : u.id, franchisenemerId: u.franchisenemerId ?? null, vestigingId: u.vestigingIds[0] ?? null, antwoorden });
     });
   } catch {
     return { fout: "Je hebt deze enquête al ingevuld." };

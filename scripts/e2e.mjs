@@ -380,6 +380,51 @@ await p.waitForFunction(() => location.pathname.startsWith("/beheer/personeel/u"
 const tim = await tekst(p);
 ok(tim.includes("Tim Visser") && (await p.$('a[href^="/start/"]')) !== null && !/Kassa/.test(tim.split("Posities")[1]?.slice(0, 120) ?? ""), "medewerker handmatig toegevoegd; startlink klaar, geen kassa onder 16");
 
+// 31. Tevredenheid: HQ ziet de uitslag per vestiging, kleine groepen blijven verborgen
+p = await als("u-joost");
+await p.setViewport({ width: 1400, height: 900 });
+await p.goto(`${BASE}/beheer/tevredenheid`, { waitUntil: "networkidle0" });
+const tv = await tekst(p);
+ok(/eNPS/.test(tv) && tv.includes("Centrum") && tv.includes("Minder dan 5 reacties"), "tevredenheid: uitslag per vestiging met anonimiteitsdrempel");
+
+// 32. Medewerker vult de pulsmeting in en ziet 'jij zei, wij doen'
+p = await als("u-sanne");
+await p.goto(`${BASE}/app/enquetes/e-pulse-nov`, { waitUntil: "networkidle0" });
+for (const q of ["plezier", "lg-steun", "druk", "gezien"]) await p.evaluate((n) => { const r = document.querySelector(`input[name="${n}"][value="4"]`) ?? document.querySelector(`[name="${n}"]`); r?.click?.(); if (r && r.tagName === "SELECT") r.value = "4"; }, q);
+await p.evaluate(() => { const r = document.querySelector('input[name="enps"][value="9"]'); r?.click(); });
+await klikTekst(p, "Versturen");
+await p.waitForFunction(() => /dank/i.test(document.body.innerText), { timeout: 8000 }).catch(() => {});
+await p.goto(`${BASE}/app/enquetes`, { waitUntil: "networkidle0" });
+const ev = await tekst(p);
+ok(/jij zei, wij doen/i.test(ev) && ev.includes("Rooster minstens 3 weken vooruit publiceren") && /Ingevuld/.test(ev), "medewerker vult pulsmeting in en ziet acties uit de vorige meting");
+
+// 33. Actie toevoegen aan het actieplan
+p = await als("u-erik");
+await p.setViewport({ width: 1400, height: 900 });
+await p.goto(`${BASE}/beheer/tevredenheid/e-mto-voorjaar`, { waitUntil: "networkidle0" });
+await p.type('input[name="tekst"]', "Maandelijks teamoverleg van 15 minuten");
+await klikTekst(p, "Actie toevoegen");
+await p.waitForFunction(() => document.body.innerText.includes("Maandelijks teamoverleg"), { timeout: 8000 }).catch(() => {});
+ok((await tekst(p)).includes("Maandelijks teamoverleg van 15 minuten"), "franchisenemer zet een actie op het plan");
+
+// 34. Verzuim: poortwachter-stap staat in Te doen en is af te vinken
+await p.goto(`${BASE}/app`, { waitUntil: "networkidle0" });
+const vzTodo = (await tekst(p)).includes("Plan van aanpak: Lieke") || (await p.goto(`${BASE}/app/meldingen`, { waitUntil: "networkidle0" }), (await tekst(p)).includes("Plan van aanpak"));
+await p.goto(`${BASE}/beheer/verzuim`, { waitUntil: "networkidle0" });
+const vz = await tekst(p);
+ok(vz.includes("Lieke Brouwer") && vz.includes("Noah Smits") && /Plan van aanpak/.test(vz), "verzuim: dossier met poortwachter-tijdlijn en signaal frequent verzuim");
+await klikTekst(p, "Afvinken");
+await p.waitForFunction(() => /Volgende: Voortgangsgesprek|Volgende: Ziekmelding bij UWV/.test(document.body.innerText), { timeout: 8000 }).catch(() => {});
+ok(/Volgende: Voortgangsgesprek 1/.test(await tekst(p)), "plan van aanpak afgevinkt; volgende stap is het voortgangsgesprek over 6 weken");
+ok(vzTodo, "poortwachter-stap verschijnt in Te doen van de franchisenemer");
+
+// 35. HQ ziet verzuimcijfers, geen namen
+p = await als("u-joost");
+await p.setViewport({ width: 1400, height: 900 });
+await p.goto(`${BASE}/beheer/verzuim`, { waitUntil: "networkidle0" });
+const hqv = await tekst(p);
+ok(/verzuimpercentage/i.test(hqv) && !hqv.includes("Lieke") && !hqv.includes("Noah"), "HQ ziet verzuimcijfers zonder namen");
+
 await browser.close();
 console.log(fouten.length ? `\nFOUTEN:\n${fouten.join("\n")}` : "\nAlle flows OK");
 process.exit(fouten.length ? 1 : 0);

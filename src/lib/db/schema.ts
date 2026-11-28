@@ -353,7 +353,7 @@ export const beloningAanvraag = pgTable("beloning_aanvraag", {
 export const enqueteTypeEnum = pgEnum("enquete_type", ["poll", "pulse", "enps", "survey", "idee"]);
 export type EnqueteVraag =
   | { id: string; type: "keuze"; tekst: string; opties: string[] }
-  | { id: string; type: "schaal"; tekst: string; min: number; max: number; labels?: [string, string] }
+  | { id: string; type: "schaal"; tekst: string; min: number; max: number; labels?: [string, string]; thema?: string }
   | { id: string; type: "open"; tekst: string };
 
 export const enquete = pgTable("enquete", {
@@ -364,6 +364,8 @@ export const enquete = pgTable("enquete", {
   vragen: jsonb("vragen").$type<EnqueteVraag[]>().notNull(),
   doelgroep: jsonb("doelgroep").$type<Doelgroep>().notNull(),
   anoniem: boolean("anoniem").notNull().default(true),
+  /** Tevredenheidsmeting: mto (groot, 1–2x per jaar), pulse (kort), onboarding of exit (doorlopend). Leeg = gewone enquête. */
+  meting: text("meting").$type<"mto" | "pulse" | "onboarding" | "exit">(),
   opent: ts("opent").notNull().defaultNow(),
   sluit: ts("sluit"),
   gemaaktDoor: text("gemaakt_door").notNull().references(() => gebruiker.id),
@@ -381,9 +383,24 @@ export const enqueteAntwoord = pgTable("enquete_antwoord", {
   enqueteId: text("enquete_id").notNull().references(() => enquete.id, { onDelete: "cascade" }),
   gebruikerId: text("gebruiker_id").references(() => gebruiker.id, { onDelete: "set null" }), // leeg bij anoniem
   franchisenemerId: text("franchisenemer_id"), // grove uitsplitsing, alleen getoond vanaf 5 antwoorden
+  vestigingId: text("vestiging_id"), // uitsplitsing per vestiging, ook alleen vanaf 5 antwoorden
   antwoorden: jsonb("antwoorden").$type<Record<string, string | number>>().notNull(),
   tijd: ts("tijd").notNull().defaultNow(),
 }, (t) => [index("antwoord_enquete_idx").on(t.enqueteId)]);
+
+/** Actieplan na een tevredenheidsmeting: wat gaan we doen met de uitkomst? Gedeelde acties zien medewerkers als "jij zei, wij deden". */
+export const tevredenheidActie = pgTable("tevredenheid_actie", {
+  id: text("id").primaryKey(),
+  enqueteId: text("enquete_id").references(() => enquete.id, { onDelete: "set null" }),
+  vestigingId: text("vestiging_id"), // leeg = hele keten
+  thema: text("thema").notNull(),
+  tekst: text("tekst").notNull(),
+  eigenaarId: text("eigenaar_id").references(() => gebruiker.id, { onDelete: "set null" }),
+  status: text("status").$type<"open" | "bezig" | "klaar">().notNull().default("open"),
+  deadline: date("deadline", { mode: "string" }),
+  gedeeld: boolean("gedeeld").notNull().default(false),
+  aangemaakt: ts("aangemaakt").notNull().defaultNow(),
+});
 
 // ---------- Evenementen ----------
 
@@ -514,6 +531,15 @@ export const verlof = pgTable("verlof", {
   behandeldDoor: text("behandeld_door").references(() => gebruiker.id),
   aangevraagd: ts("aangevraagd").notNull().defaultNow(),
 }, (t) => [index("verlof_gebruiker_idx").on(t.gebruikerId, t.van)]);
+
+/** Afgevinkte stappen uit de Wet verbetering poortwachter per ziekmelding. Bewust geen medische informatie. */
+export const verzuimStap = pgTable("verzuim_stap", {
+  verlofId: text("verlof_id").notNull().references(() => verlof.id, { onDelete: "cascade" }),
+  stap: text("stap").notNull(),
+  gedaan: date("gedaan", { mode: "string" }).notNull(),
+  door: text("door").references(() => gebruiker.id, { onDelete: "set null" }),
+  notitie: text("notitie"),
+}, (t) => [primaryKey({ columns: [t.verlofId, t.stap] })]);
 
 export const klokStatusEnum = pgEnum("klok_status", ["open", "ingediend", "goedgekeurd"]);
 /** Gewerkte tijd: in- en uitklokken, of handmatig ingediend. Basis voor de loonadministratie. */

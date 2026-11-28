@@ -28,8 +28,8 @@ export default async function VerlofPagina() {
           <details className="rounded-2xl border border-line bg-white p-4">
             <summary className="flex cursor-pointer items-center gap-2 font-semibold text-brand-700"><Thermometer size={18} /> Ziek melden</summary>
             <ActieForm actie={meldZiek} knop="Ziek melden" variant="rood" className="mt-3">
-              <input name="opmerking" placeholder="Optioneel: iets wat je leidinggevende moet weten" className={veld} />
-              <p className="text-[12px] text-muted">Je diensten van vandaag en morgen komen open te staan, zodat een collega ze kan overnemen. Bel bij een dienst die binnen 2 uur begint ook even je shiftleider.</p>
+              <input name="opmerking" placeholder="Optioneel: bijv. wanneer je denkt terug te zijn" className={veld} />
+              <p className="text-[12px] text-muted">Je diensten van vandaag en morgen komen open te staan, zodat een collega ze kan overnemen. Bel bij een dienst die binnen 2 uur begint ook even je shiftleider. Je hoeft niet te vertellen wat je hebt.</p>
             </ActieForm>
           </details>
         )}

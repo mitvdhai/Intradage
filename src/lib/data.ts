@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
-import { inDoelgroep, isHQ, isLeiding, scopeVestigingen, teamVan } from "./access";
+import { inDoelgroep, isHQ, isLeiding, mag, scopeVestigingen, teamVan } from "./access";
+import { metingVoor } from "./meting";
 import { getDb } from "./db/client";
 import * as t from "./db/schema";
 import type { Org } from "./org";
@@ -262,7 +263,7 @@ export async function auditLog(limiet = 200): Promise<AuditRegel[]> {
 
 // ---------- Te doen ----------
 
-export interface TeDoe { id: string; titel: string; sub: string; href: string; urgent?: boolean; pct?: number; soort: "bericht" | "leren" | "beoordelen" | "ruil" | "zelfbeoordeling" | "enquete" | "actiepunt" | "beloning" | "contract" | "personeel" | "verlof" | "uren" }
+export interface TeDoe { id: string; titel: string; sub: string; href: string; urgent?: boolean; pct?: number; soort: "bericht" | "leren" | "beoordelen" | "ruil" | "zelfbeoordeling" | "enquete" | "actiepunt" | "beloning" | "contract" | "personeel" | "verlof" | "uren" | "verzuim" }
 
 /** Wat moet deze gebruiker nu doen? Basis voor "Te doen", de badge en het meldingencentrum. */
 export async function teDoen(org: Org, u: Gebruiker): Promise<TeDoe[]> {
@@ -284,9 +285,24 @@ export async function teDoen(org: Org, u: Gebruiker): Promise<TeDoe[]> {
     db.select().from(t.actiepunt).where(and(eq(t.actiepunt.eigenaarId, u.id), eq(t.actiepunt.status, "open"))),
   ]);
   const gedaan = new Set(deelname.map((d) => d.enqueteId));
+  const [mij] = await db.select({ uit: t.gebruiker.uitDienstPer }).from(t.gebruiker).where(eq(t.gebruiker.id, u.id));
   for (const e of enq) {
-    if (e.type === "idee" || gedaan.has(e.id) || e.opent > nu || (e.sluit && e.sluit < nu) || !inDoelgroep(org, u, e.doelgroep)) continue;
-    lijst.push({ id: `e-${e.id}`, titel: e.titel, sub: e.type === "poll" ? "Poll · stem mee" : "Korte vraag · anoniem", href: `/app/enquetes/${e.id}`, soort: "enquete" });
+    if (e.type === "idee" || gedaan.has(e.id) || e.opent > nu || (e.sluit && e.sluit < nu) || !inDoelgroep(org, u, e.doelgroep) || !metingVoor(e, u, !!mij?.uit)) continue;
+    const sub = e.type === "poll" ? "Poll · stem mee" : e.meting === "mto" ? "Tevredenheidsonderzoek · 4 min · anoniem" : e.meting ? "Paar vragen · anoniem" : "Korte vraag · anoniem";
+    lijst.push({ id: `e-${e.id}`, titel: e.titel, sub, href: `/app/enquetes/${e.id}`, soort: "enquete" });
+  }
+  // Acties uit het tevredenheidsplan waar jij eigenaar van bent
+  for (const a of await db.select().from(t.tevredenheidActie).where(and(eq(t.tevredenheidActie.eigenaarId, u.id), inArray(t.tevredenheidActie.status, ["open", "bezig"])))) {
+    const telaat = !!a.deadline && a.deadline < nu.toISOString().slice(0, 10);
+    lijst.push({ id: `ta-${a.id}`, titel: a.tekst, sub: `Tevredenheid · ${a.thema}${a.deadline ? ` · ${telaat ? "te laat, " : ""}deadline ${new Date(a.deadline).toLocaleDateString("nl-NL", { day: "numeric", month: "short" })}` : ""}`, href: "/beheer/tevredenheid", urgent: telaat, soort: "actiepunt" });
+  }
+  // Verzuimbegeleiding: poortwachter-stappen die binnen een week vallen of te laat zijn
+  if (u.rol !== "hq" && mag(org, u, "verzuim")) {
+    const { lopendeDossiers } = await import("./verzuim");
+    const week = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+    for (const d of await lopendeDossiers(org, u)) {
+      if (d.volgende && d.volgende.deadline <= week) lijst.push({ id: `vz-${d.verlofId}`, titel: `${d.volgende.titel}: ${d.naam.split(" ")[0]}`, sub: `Verzuim week ${d.week} · ${d.volgende.telaat ? "te laat, " : ""}uiterlijk ${new Date(d.volgende.deadline).toLocaleDateString("nl-NL", { day: "numeric", month: "short" })}`, href: "/beheer/verzuim", urgent: d.volgende.telaat, soort: "verzuim" });
+    }
   }
   for (const a of acties) {
     const telaat = a.deadline < nu.toISOString().slice(0, 10);

@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { inDoelgroep, isHQ, isLeiding, scopeVestigingen } from "./access";
 import { berichtenVoor, isBevestigd, type BerichtMetStatus } from "./data";
+import { metingVoor } from "./meting";
 import { getDb } from "./db/client";
 import * as t from "./db/schema";
 import type { Org } from "./org";
@@ -143,7 +144,8 @@ export type Enquete = typeof t.enquete.$inferSelect;
 export async function enquetesVoor(org: Org, u: Gebruiker) {
   const db = await getDb();
   const alle = await db.select().from(t.enquete).orderBy(desc(t.enquete.opent));
-  const zichtbaar = alle.filter((e) => inDoelgroep(org, u, e.doelgroep));
+  const [g] = await db.select({ uit: t.gebruiker.uitDienstPer }).from(t.gebruiker).where(eq(t.gebruiker.id, u.id));
+  const zichtbaar = alle.filter((e) => inDoelgroep(org, u, e.doelgroep) && metingVoor(e, u, !!g?.uit));
   const deelname = zichtbaar.length
     ? await db.select().from(t.enqueteDeelname).where(and(eq(t.enqueteDeelname.gebruikerId, u.id), inArray(t.enqueteDeelname.enqueteId, zichtbaar.map((e) => e.id))))
     : [];
